@@ -33,3 +33,4 @@ secrets/
 *.log
 *.swp
 .DS_Store
+draft.md
