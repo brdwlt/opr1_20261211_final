@@ -1,0 +1,42 @@
+
+services:
+  todo:
+    build:
+      context: ./todo_app
+    image: todo-service:local
+    ports:
+      - "127.0.0.1:8000:80"
+    environment:
+      DB_PATH: /app/data/todo.db
+    volumes:
+      - todo_data:/app/data
+    networks:
+      - app_network
+
+  shorturl:
+    build:
+      context: ./shorturl_app
+    image: shorturl-service:local
+    ports:
+      - "127.0.0.1:8001:80"
+    environment:
+      DB_PATH: /app/data/shorturl.db
+      BASE_URL: http://localhost:8001
+    volumes:
+      - shorturl_data:/app/data
+    networks:
+      - app_network
+
+volumes:
+  todo_data:
+    external: true
+    name: todo_data
+
+  shorturl_data:
+    external: true
+    name: shorturl_data
+
+networks:
+  app_network:
+    driver: bridge
+
