@@ -1,0 +1,37 @@
+
+services:
+  todo:
+    image: ${DOCKERHUB_USERNAME:?Set DOCKERHUB_USERNAME}/todo-service:latest
+    ports:
+      - "127.0.0.1:8000:80"
+    environment:
+      DB_PATH: /app/data/todo.db
+    volumes:
+      - todo_data:/app/data
+    networks:
+      - app_network
+
+  shorturl:
+    image: ${DOCKERHUB_USERNAME:?Set DOCKERHUB_USERNAME}/shorturl-service:latest
+    ports:
+      - "127.0.0.1:8001:80"
+    environment:
+      DB_PATH: /app/data/shorturl.db
+      BASE_URL: http://localhost:8001
+    volumes:
+      - shorturl_data:/app/data
+    networks:
+      - app_network
+
+volumes:
+  todo_data:
+    external: true
+    name: todo_data
+
+  shorturl_data:
+    external: true
+    name: shorturl_data
+
+networks:
+  app_network:
+    driver: bridge

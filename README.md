@@ -49,9 +49,6 @@
     │   ├── requirements.txt
     │   ├── Dockerfile
     │   └── .dockerignore
-    ├── tests/
-    │   ├── test_todo.py
-    │   └── test_shorturl.py
     ├── docker-compose.yml
     ├── requirements-dev.txt
     ├── .gitignore
@@ -161,7 +158,7 @@ docker volume create shorturl_data
 Создать локальный файл конфигурации:
 
 ```bash
-cp .env.example .env
+touch .env
 ```
 
 Указать логин владельца опубликованных образов
@@ -174,5 +171,71 @@ docker compose -f docker-compose.hub.yml pull
 docker compose -f docker-compose.hub.yml up -d
 ```
 
+## Примеры API-запросов
 
+Создание задачи:
+
+```bash
+curl -X POST http://localhost:8000/items -H 'Content-Type: application/json' d '{"title":"Learn Docker"}'
+```
+
+Получение списка задач:
+
+```bash
+curl http://localhost:8000/items
+```
+
+Создание короткой ссылки:
+
+```bash
+curl -X POST http://localhost:8001/shorten -H 'Content-Type: application/json' -d '{"url":"https://example.com/"}'
+```
+
+Получение информации о ссылке:
+
+```bash
+curl http://localhost:8001/stats/SHORT_ID
+```
+
+Проверка перенаправления:
+
+```bash
+curl -i http://localhost:8001/SHORT_ID
+```
+
+Замените SHORT_ID на идентификатор,
+полученный в ответе POST /shorten.
+
+## Хранение данных
+
+Каждый микросервис использует собственную SQLite-базу.
+
+- todo_data — /app/data/todo.db
+- shorturl_data — /app/data/shorturl.db
+
+Тома существуют независимо от контейнеров.
+При повторном создании контейнеров используются ранее сохранённые данные.
+
+Проверка:
+
+1. Создать задачу и короткую ссылку.
+2. Выполнить docker compose down.
+3. Выполнить docker compose up -d.
+4. Повторно запросить созданные объекты.
+
+## Очистка данных
+
+Внимание: удаление томов уничтожает базы данных.
+
+```bash
+docker compose down
+docker volume rm todo_data shorturl_data
+```
+
+Для последующего запуска необходимо заново создать именованные тома.
+
+## Docker Hub
+
+- https://hub.docker.com/r/brdwlt/todo-service
+- https://hub.docker.com/r/brdwlt/shorturl-service
 
